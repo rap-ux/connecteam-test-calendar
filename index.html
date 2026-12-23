@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Connecteam test calendar</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ebf1f5"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#03151f">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Onest:wght@400;500;600&family=Jura:wght@700&family=Barlow+Condensed:wght@500&family=Permanent+Marker&display=swap">
+<style>
+/* Colors and fonts from totallywiredelectric.com. Red is only used while the mic is recording. */
+:root{color-scheme:light dark;--wall:light-dark(#ebf1f5,#03151f);--paper:light-dark(#fff,#0c2532);--ink:light-dark(#03151f,#ebf1f5);--soft:light-dark(#3d4e57,#b1bfc7);--line:light-dark(#d4e1e9,#26414f);--fill:light-dark(#ebf1f5,#143342);--blue:#00bad6;--teal:light-dark(#00697c,#4fd6ea);--mark:light-dark(#00a9c3,#26cfe8);--rec:#c9302c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:16.5px/1.45 Onest,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Outfit,Onest,sans-serif;font-weight:500;line-height:1.12;margin:0;text-wrap:balance}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main{max-width:1120px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(90px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:32px}
+[hidden]{display:none!important}
+#lang{flex:none;background:var(--ink);color:var(--paper);border:0;border-radius:22px;padding:0 16px;font:700 16px Jura,sans-serif}
+.paper{background:var(--paper);border-radius:18px;border:1px solid var(--line)}
+#cal{position:relative;padding:14px 0 12px;align-self:start}
+#cal:before{content:"";position:absolute;inset:-5px 14px auto;height:14px;background:repeating-linear-gradient(90deg,#77868f 0 4px,transparent 4px 18px)}
+#pic svg{display:block;width:100%;height:auto}
+#score{display:flex;justify-content:space-between;gap:10px;padding:10px 14px 4px;font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:6px 10px}
+#grid>i{font-style:normal;text-align:center;font-size:14px;color:var(--soft)}
+.d{position:relative;border:0;background:none;border-radius:10px;padding:6px 1px;min-height:58px;text-align:center;font:500 17px/1.15 Outfit,sans-serif;color:var(--soft)}
+.d small{display:block;font:500 13px/1.05 "Barlow Condensed",sans-serif}
+button.d{background:var(--fill);color:var(--ink)}
+.d.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.d.sel{background:var(--ink);color:var(--paper)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px;padding:0 3px}
+.dots b{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}
+.dots b.on{background:currentColor}
+.d svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.d path{stroke:var(--mark);stroke-width:7;stroke-linecap:round;fill:none}
+.d.sel path{stroke:var(--blue)}
+#day{padding:18px 14px}
+h2{font-size:29px}h2 small{display:block;font-size:17px;color:var(--teal);margin-bottom:3px}
+#day>p{margin:4px 0 12px;color:var(--soft)}
+h3{font-size:19px;margin:20px 0 8px}
+.t{border-top:1px solid var(--line)}
+.t>button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:13px 0;font-weight:600}
+.box{flex:none;width:26px;height:26px;border:2.5px solid var(--ink);border-radius:5px;position:relative}
+.done .box:after{content:"";position:absolute;left:6px;top:-6px;width:10px;height:21px;border:solid var(--mark);border-width:0 5px 5px 0;transform:rotate(40deg);border-radius:2px}
+.t span.x{background:linear-gradient(var(--mark),var(--mark)) 0 56%/0 3px no-repeat}
+.done span.x{background-size:100% 3px;color:var(--soft);font-weight:500}
+.just span.x{animation:strike .6s ease-out}@keyframes strike{from{background-size:0 3px}}
+.tag{display:block;font:400 15px "Permanent Marker",cursive;color:var(--teal);margin-top:3px}
+.in{padding:0 0 18px 38px}
+.in p{margin:0 0 12px}
+.in strong{display:block;font-weight:600;color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.row button{flex:1 1 120px;border:2px solid var(--ink);background:none;border-radius:12px;padding:9px 10px;font-weight:600;line-height:1.2}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.chips button{flex:0 1 auto;border-width:1.5px;font-weight:500}
+label{display:block;font-weight:600;margin-bottom:5px}
+textarea{width:100%;min-height:78px;border:2px solid var(--line);border-radius:8px;background:var(--fill);padding:10px;margin-bottom:10px;resize:vertical}
+.save{width:100%;min-height:52px;background:var(--blue);color:#03151f;border:0;border-radius:14px;font:700 19px Jura,sans-serif}
+.save:disabled{background:var(--line);color:var(--soft);cursor:default}
+.hint{font-size:15px;color:var(--soft);text-align:center;margin:8px 0 0!important}
+.mic{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;text-align:left;border:2px solid var(--teal);border-radius:12px;background:none;padding:10px 14px;margin-bottom:12px;font-weight:600;font-size:19px;line-height:1.2}
+.mic small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
+.mic svg{flex:none;width:52px;height:52px;border-radius:50%;background:var(--teal);padding:12px;stroke:var(--paper);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mic.on{background:var(--rec);border-color:var(--rec);color:#fff}.mic.on small{color:inherit}
+.mic.on svg{background:#fff;stroke:none;fill:var(--rec);animation:beat 1.1s infinite alternate}@keyframes beat{to{transform:scale(1.14)}}
+.heard{border:2px solid var(--teal);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:600}
+audio{display:block;width:100%;height:44px;margin:8px 0 2px}
+.allb{width:100%;border:2px solid var(--teal);background:none;border-radius:12px;padding:10px;margin-bottom:14px;font-weight:600;color:var(--teal)}
+.undo{background:none;border:0;text-decoration:underline;padding:0 4px;margin-top:6px}
+#crew{padding:16px 14px;display:grid;gap:14px}
+.bar{height:16px;background:var(--fill);border-radius:8px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--blue)}
+#badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font:500 13px/1.2 Onest,sans-serif}
+#badges div{opacity:.4}#badges .on{opacity:1}
+#badges svg{display:block;width:58px;max-width:100%;margin:0 auto 5px}
+#net{font-size:15px;text-align:center;font-weight:600;min-height:22px}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--paper);border-radius:10px;padding:14px 16px;text-align:center;font:400 21px/1.2 "Permanent Marker",cursive;transform:translateY(160%);transition:transform .3s;pointer-events:none;z-index:5}
+#toast.up{transform:none}
+.sp{position:fixed;width:9px;height:14px;pointer-events:none;z-index:6}
+#demo{background:var(--ink);color:var(--paper);padding:10px 14px;font-size:15px}
+#demo button{background:none;border:1.5px solid currentColor;border-radius:20px;padding:0 12px;margin:4px 4px 0 0}
+#demo button[aria-pressed=true]{background:var(--wall);color:var(--ink)}
+@media(max-width:600px){.in{padding-left:0}.row button{min-height:56px}.chips button{min-height:48px;flex:1 1 auto}.save{min-height:58px}.t>button{padding:16px 0}}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}header,#net{grid-column:1/-1}#day{grid-row:2/4;grid-column:2;align-self:start}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="demo" hidden></div>
+<main>
+<header><h1 id="hi"></h1><button id="lang"></button></header>
+<section id="cal" class="paper"><div id="pic"></div><div id="score"></div><div id="grid"></div></section>
+<section id="day" class="paper"></section>
+<section id="crew" class="paper"></section>
+<div id="net" role="status"></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+{
+// The address of the Google script that stores the answers. Add ?preview to the page's address to look around without saving anything.
+const API='https://script.google.com/macros/s/AKfycbykD4XOJrv1FQu9bTuTHnITaZx8puTIB1OcWHNzUGYmnkBA81RTnuOsvwi9SWKZCMaNug/exec';
+// ---------- The plan: change dates or move tests here ----------
+const DAYS=[
+ {d:'2026-12-23',s:[1,2,3,11,4,17],en:['First clock-in','Get the app running and tap in once.'],es:['Primera entrada','Prepara la app y marca tu entrada una vez.'],b:['First spark','Primera chispa']},
+ {d:'2026-12-28',s:[7,6,13,20,21,18,22],en:['Button day','Use the button, not the sticker.'],es:['Día del botón','Usa el botón, no la etiqueta.'],b:['Button pusher','Rey del botón']},
+ {d:'2026-12-29',s:[8,9,12,14,10,15,19],en:['Try to trick it','See what you can get away with.'],es:['Trata de engañarla','A ver qué te deja hacer.'],b:['Rule tester','Pone a prueba']},
+ {d:'2026-12-30',s:[28,24,25,26,27,16,23],en:['Off the grid','Bad signal, long day, no sticker.'],es:['Sin señal','Mala señal, día largo, sin etiqueta.'],b:['Off the grid','Sin señal']}];
+const NOTE={'2026-12-25':['Christmas','Navidad'],'2027-01-01':['New Year','Año Nuevo'],'2027-01-04':['Catch up','Ponte al día']};
+const BL=['Blocked me','Me bloqueó'],LET=['Let me in','Me dejó entrar'],FL=['Warned me','Me avisó'];
+// t = what to do, e = what should happen, q = what to write, c = quick answers, o = no right answer, just tell us
+const T={
+1:{en:['Open the invite text, install Connecteam and sign in.','You are signed in and see Totally Wired Electric.'],es:['Abre el mensaje de invitación, instala Connecteam e inicia sesión.','Entraste y ves Totally Wired Electric.']},
+2:{en:['Switch the app to Spanish, then back to English.','All the menus change language.'],es:['Cambia la app a español y luego otra vez a inglés.','Todos los menús cambian de idioma.']},
+3:{en:['Allow location. On Android, also turn NFC on.','The app asks once, with no errors. Your location only shows while you are clocked in.'],es:['Permite la ubicación. En Android, activa también NFC.','La app pregunta una vez, sin errores. Tu ubicación solo se ve mientras estás en horario.']},
+4:{en:['At the site, tap your phone on the sticker.','You are clocked in to that job. The time card shows the sticker (NFC) was used.'],es:['En la obra, toca la etiqueta con tu teléfono.','Quedas marcado en ese trabajo. Tu hoja muestra que usaste la etiqueta (NFC).']},
+5:{en:['At the site, open the app, tap the NFC button and hold the top of your phone to the sticker.','You are clocked in to that job. The time card shows the sticker (NFC) was used.'],es:['En la obra, abre la app, toca el botón NFC y acerca la parte de arriba del teléfono a la etiqueta.','Quedas marcado en ese trabajo. Tu hoja muestra que usaste la etiqueta (NFC).']},
+6:{en:['At the site, clock in with the button. No sticker.','It works. The time card shows the button was used.'],es:['En la obra, marca tu entrada con el botón. Sin etiqueta.','Funciona. Tu hoja muestra que usaste el botón.']},
+7:{en:['Away from the site (home, gas station), try to clock in with the button.','It blocks you, or warns that you are outside the zone.'],es:['Lejos de la obra (casa, gasolinera), trata de marcar entrada con el botón.','Te bloquea o avisa que estás fuera de la zona.'],c:[BL,FL,LET],must:1},
+8:{en:['Try to clock in 30 minutes or more before your shift.','We want to know what it does.'],es:['Trata de marcar entrada 30 minutos o más antes de tu turno.','Queremos saber qué hace.'],c:[BL,LET],o:1},
+9:{en:['Turn your phone location off, then try to clock in.','It blocks you and says to turn location on. Turn it back on after.'],es:['Apaga la ubicación del teléfono y trata de marcar entrada.','Te bloquea y pide activar la ubicación. Vuelve a activarla después.']},
+10:{en:['Tap the sticker of a job you are not scheduled on.','We want to know what it does.'],es:['Toca la etiqueta de un trabajo que no te toca hoy.','Queremos saber qué hace.'],c:[['Clocked me into that job','Me marcó en ese trabajo'],['Said no','No me dejó']],o:1},
+11:{en:['Before the card is fixed in place: carry it off the site, then tap it to clock in.','It blocks you or warns you. Put the card back after.'],es:['Antes de fijar la tarjeta: llévala fuera de la obra y tócala para marcar entrada.','Te bloquea o te avisa. Devuelve la tarjeta después.'],c:[BL,FL,['Said I was on site','Dijo que estaba en la obra']],must:1},
+12:{en:['While you are already clocked in, tap the sticker again.','We want to know what it does.'],es:['Cuando ya marcaste entrada, toca la etiqueta otra vez.','Queremos saber qué hace.'],q:['What happened?','¿Qué pasó?'],o:1},
+13:{en:['Start a meal break in the app. End it 30 minutes later.','The start and end of your break show on the time card.'],es:['Empieza tu descanso de comida en la app. Termínalo 30 minutos después.','El inicio y el fin salen en tu hoja.']},
+14:{en:['Take your lunch as normal, but don’t tap Start Break.','No reminder. The app takes off 30 minutes once you pass 4.5 hours.'],es:['Toma tu comida normal, pero no toques Start Break.','Sin recordatorio. La app descuenta 30 minutos al pasar 4.5 horas.']},
+15:{en:['Clock out at the first site. Drive over. Clock in at the second site.','You have two entries, each on the right job.'],es:['Marca salida en la primera obra. Maneja. Marca entrada en la segunda.','Tienes dos registros, cada uno en su trabajo.']},
+16:{en:['Leave one site and go to another, but don’t touch the app. When Rap alerts you, clock in.','Rap’s alert comes after about 1 hour. Once you clock in, the gap goes to the second job.'],es:['Sal de una obra y ve a otra sin tocar la app. Cuando Rap te avise, marca entrada.','El aviso llega después de 1 hora más o menos. Al marcar, ese tiempo va al segundo trabajo.']},
+17:{en:['Tap the sticker or the button to clock out.','You are clocked out and your total hours are right.'],es:['Toca la etiqueta o el botón para marcar salida.','Quedas fuera y tus horas están bien.']},
+18:{en:['Leave the site without clocking out.','The app clocks you out by itself after you leave.'],es:['Sal de la obra sin marcar salida.','La app marca tu salida sola después de que te vas.'],q:['What time did you leave? Did your phone tell you?','¿A qué hora saliste? ¿Te avisó el teléfono?'],must:1},
+19:{en:['“Forget” to clock out at the end of the day.','You get a reminder at 3:30.'],es:['“Olvida” marcar salida al final del día.','Te llega un recordatorio a las 3:30.']},
+20:{en:['Try to change your own start time.','Not allowed. You can only ask for a fix.'],es:['Trata de cambiar tu hora de entrada.','No se puede. Solo puedes pedir una corrección.']},
+21:{en:['Try to delete a time card.','Not allowed.'],es:['Trata de borrar una hoja de horas.','No se puede.']},
+22:{en:['Try to move your clock-out to the end of your shift, not when you really left.','Not allowed.'],es:['Trata de mover tu salida al final del turno, no a cuando saliste de verdad.','No se puede.']},
+23:{en:['Ask for a fix: say your clock-out time is wrong and give a reason.','The office gets it. After they approve it, your time card changes.'],es:['Pide una corrección: di que tu hora de salida está mal y por qué.','La oficina lo recibe. Cuando lo aprueban, tu hoja cambia.']},
+24:{en:['At the site, turn on airplane mode and try to clock in.','It says it can’t clock in without internet. Turn airplane mode off after.'],es:['En la obra, activa el modo avión y trata de marcar entrada.','Dice que no puede sin internet. Apaga el modo avión después.'],q:['What did the message say?','¿Qué decía el mensaje?'],must:1},
+25:{en:['While clocked in, lose signal for 30 minutes or more. Clock out when it comes back.','Your shift keeps running and clock-out works.'],es:['Ya con entrada, quédate sin señal 30 minutos o más. Marca salida cuando vuelva.','Tu turno sigue y la salida funciona.']},
+26:{en:['At the weak-signal site, clock in and out.','It works, even if it is slow.'],es:['En la obra con mala señal, marca entrada y salida.','Funciona, aunque sea lento.'],q:['About how long did it take?','¿Cuánto tardó más o menos?'],must:1},
+27:{en:['Turn NFC off, or don’t use it. Clock in with the button.','It works.'],es:['Apaga NFC, o no lo uses. Marca entrada con el botón.','Funciona.']},
+28:{en:['Use the app for a full work day and watch your battery.','Your battery makes it through the day.'],es:['Usa la app un día completo y fíjate en la batería.','La batería aguanta todo el día.'],q:['Battery % in the morning and at the end','% de batería en la mañana y al final'],must:1}};
+const W={hi:['Hey','Hola'],lang:['Español','English'],lit:['lights on','luces encendidas'],left:['to go','faltan'],should:['What should happen','Qué debe pasar'],yes:['It did that','Sí, hizo eso'],no:['Something was off','Algo salió mal'],what:['What happened?','¿Qué pasó?'],talk:['Tap and talk','Toca y habla'],talk2:['Say what happened, as long as you like.','Cuenta qué pasó, todo lo que quieras.'],stop:['Tap when you’re done','Toca al terminar'],heard:['Voice note ready','Nota de voz lista'],redo:['Delete and record again','Borrar y grabar otra vez'],vsaved:['With a voice note','Con nota de voz'],nomic:['The mic is blocked. Allow it for this page, or tap the mic on your keyboard and talk.','El micrófono está bloqueado. Permítelo para esta página, o usa el micrófono del teclado.'],type:['Or type it','O escríbelo'],hint:['Tap an answer, talk or type.','Toca una respuesta, habla o escribe.'],hintf:['Tell us what happened: talk or type.','Cuéntanos qué pasó: habla o escribe.'],load:['Opening your calendar…','Abriendo tu calendario…'],nosig:['No signal yet. It will open as soon as you have some.','Todavía no hay señal. Se abrirá cuando haya.'],save:['Cross it off','Táchalo'],undo:['Undo this one','Deshacer'],over:['Left over from before','Pendientes de antes'],soon:['Coming up. Peek, or get ahead.','Próximamente. Mira o adelántate.'],all:['See all the tests','Ver todas las pruebas'],one:['Back to one day','Volver a un solo día'],allh:['All the tests','Todas las pruebas'],any:['The dates are just a guide. Do them in any order, as many as you want.','Las fechas son solo una guía. Hazlas en el orden que quieras, las que quieras.'],alld:['All crossed off. Nice work.','Todo tachado. Buen trabajo.'],bug:['Good catch','Buen hallazgo'],ok:['Works','Funciona'],noted:['Noted','Anotado'],you:['You','Tú'],daydone:['Day done! Room lit.','¡Día listo! Cuarto encendido.'],end:['Power’s on. You did it all!','¡Hay luz! ¡Terminaste todo!'],wait:['Saved on this phone. Will send when you have signal.','Guardado en este teléfono. Se enviará cuando haya señal.'],keep:['Not sent yet. Keep this page open.','Aún no se envía. Deja esta página abierta.'],sent:['All answers sent','Respuestas enviadas'],bad:['This link isn’t working. Text Rap for a new one.','Este enlace no funciona. Pídele otro a Rap.'],drive:['Never do a test while driving.','Nunca hagas una prueba manejando.'],cheer:[['One down!','Lights on!','Crossed off!','Nice one!'],['¡Una menos!','¡Luz encendida!','¡Tachada!','¡Bien hecho!']]};
+// ---------- State ----------
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const demo=!API||location.search==='?preview';let key=(location.hash.match(/k=([\w-]+)/)||[])[1],canStore=true;
+try{key=key||localStorage.getItem('ctcal-key');if(key&&!demo)localStorage.setItem('ctcal-key',key)}catch(e){canStore=false}
+if(demo)key='demo';
+const KEY='ctcal-'+key;let store={};
+try{store=JSON.parse(localStorage.getItem(KEY))||{};localStorage.setItem(KEY+'-t','1')}catch(e){canStore=false}
+let L=store.L||0,Q=store.Q||[],A=store.A||{},me=demo?{name:'Damon',mate:{name:'Taimez',done:5}}:store.me;
+let D={},V={},R=null,noMic=false,open=null,just=null,sel,fake=null,busy=false,all=false,picked={};
+const MEM=new Map(); // voice notes that could not be stored on the phone
+const keep=()=>{if(canStore)try{localStorage.setItem(KEY,JSON.stringify({L,Q,A,me}))}catch(e){canStore=false}};
+const w=k=>W[k][L],lg=()=>L?'es':'en',pad=n=>String(n).padStart(2,'0');
+const today=()=>{if(fake)return fake;const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
+const dt=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)};
+const nice=s=>{const t=dt(s).toLocaleDateString(L?'es-MX':'en-US',{weekday:'long',month:'short',day:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const real=s=>s!==4?s:A[5]?5:A[4]?4:ios?5:4;           // sticker test: iPhone does 5, Android does 4
+const ids=d=>d.s.map(real),isDone=i=>!!A[i],left=d=>ids(d).filter(i=>!isDone(i));
+const total=DAYS.reduce((n,d)=>n+d.s.length,0),count=()=>DAYS.reduce((n,d)=>n+ids(d).filter(isDone).length,0);
+const cur=()=>{let k=0;DAYS.forEach((d,i)=>{if(d.d<=today())k=i});return k};
+const pick=()=>{all=false;sel=cur();open=(late()[0]??left(DAYS[sel])[0])??null};
+const late=()=>DAYS.filter((d,i)=>i<cur()).flatMap(left);
+// ---------- Drawing ----------
+function house(){
+ const f=DAYS.map(d=>1-left(d).length/d.s.length),n=count();let b='',k=0;
+ for(const[x1,y1,x2,y2,g,m]of[[6,52,118,56,16,7],[118,56,302,56,7,12],[302,56,396,50,15,8]]){
+  b+=`<path d="M${x1} ${y1}Q${(x1+x2)/2} ${y1+g*2} ${x2} ${y2}" fill="none" stroke="#0b1530" stroke-width="1.3"/>`;
+  for(let i=0;i<m;i++){const t=(i+.5)/m,x=x1*(1-t)**2+(x1+x2)*t*(1-t)+x2*t*t,y=y1*(1-t)**2+2*(y1+g*2)*t*(1-t)+y2*t*t,on=k++<n;
+   b+=(on?`<circle cx="${x}" cy="${y+4}" r="8" fill="#ffd34d" opacity=".25"/>`:'')+`<circle cx="${x}" cy="${y+4}" r="3.4" fill="${on?'#ffe48a':'#5a74b4'}"/>`}}
+ const room=(x,y,W,H,o,inside)=>`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#1a2a52"/><g opacity="${o}"><rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#ffd05a"/>${inside}</g><path d="M${x+W/2} ${y}v${H}" stroke="#e9e2d3" stroke-width="2"/><rect x="${x}" y="${y}" width="${W}" height="${H}" fill="none" stroke="#e9e2d3" stroke-width="2.5"/>`;
+ return `<svg viewBox="0 0 400 214" role="img" aria-label="${n} / ${total} ${w('lit')}"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#1c2a5e"/><stop offset="1" stop-color="#8ba6d8"/></linearGradient></defs><rect width="400" height="214" fill="url(#s)"/><circle cx="352" cy="26" r="11" fill="#fbeed0"/><path d="M0 150Q70 92 150 132T300 118T400 138V214H0z" fill="#3f568c"/><path d="M0 176Q110 142 220 166T400 160V214H0z" fill="#25386a"/>
+ <path d="M372 190Q366 140 374 104" stroke="#0f1c3d" stroke-width="5" fill="none"/><path d="M374 104q-22-12-32 6q18-6 32-6q-14 6-16 24q12-14 16-24q8 10 8 26q8-16-8-26q14-2 20 10q0-18-20-10" fill="#0f1c3d"/>
+ <rect x="118" y="60" width="184" height="58" fill="#cfc6b3"/><rect x="272" y="60" width="30" height="58" fill="#b3a994"/><rect x="110" y="54" width="200" height="8" fill="#5b4636"/>
+ <rect x="38" y="118" width="300" height="72" fill="#ded6c5"/><rect x="306" y="118" width="32" height="72" fill="#bdb39e"/><rect x="28" y="112" width="320" height="8" fill="#5b4636"/>
+ ${room(130,74,66,36,f[2],'<path d="M136 110v-13h40v13z M136 97v-6h12v6z" fill="#a5562f"/><path d="M186 110v-20m-6 0h12l-3-7h-6z" stroke="#7a3d20" fill="#7a3d20"/>')}
+ ${room(208,74,58,36,f[3],'<circle cx="222" cy="92" r="4" fill="#7a3d20"/><path d="M216 110q0-13 6-13t6 13z M238 110v-10h22v10z M242 100v-9h14v9z" fill="#a5562f"/>')}
+ ${room(50,132,84,46,f[0],'<path d="M56 178v-18h46v18z" fill="#a5562f"/><path d="M118 178v-24m-8 0h16l-4-9h-8z" stroke="#7a3d20" fill="#7a3d20"/><circle cx="76" cy="149" r="4.5" fill="#7a3d20"/><path d="M69 160q0-7 7-7t7 7z" fill="#7a3d20"/>')}
+ ${room(180,132,116,46,f[1],'<path d="M190 178v-20q0-4 4-4h38q4 0 4 4v20z" fill="#a5562f"/><path d="M251 178v-15h36v15z" fill="#7a3d20"/><path d="M269 132v12m-9 6h18l-5-7h-8z" stroke="#7a3d20" fill="#7a3d20"/>')}
+ <rect x="146" y="138" width="22" height="52" fill="#8d3b22"/><circle cx="163" cy="165" r="1.8" fill="#ffd05a"/><path d="M0 190H400V214H0z" fill="#0d1a38"/><path d="M146 190h22l14 24h-50z" fill="#8f8877"/>${b}</svg>`}
+const cross='<svg viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M9 11Q30 28 52 50M51 9Q32 28 8 52"/></svg>';
+function calendar(){
+ let h=(L?['L','M','M','J','V','S','D']:['M','T','W','T','F','S','S']).map(x=>`<i>${x}</i>`).join(''),d=dt('2026-12-21');
+ for(let i=0;i<21;i++,d.setDate(d.getDate()+1)){
+  const s=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),k=DAYS.findIndex(x=>x.d===s),t=s===today()?' today':'',m=i===0||d.getDate()===1?d.toLocaleDateString(L?'es-MX':'en-US',{month:'short'})+' ':'';
+  if(k<0){h+=`<div class="d${t}">${m}${d.getDate()}<small>${NOTE[s]?NOTE[s][L]:''}</small></div>`;continue}
+  const a=ids(DAYS[k]),n=left(DAYS[k]).length;
+  h+=`<button class="d${t}${k===sel&&!all?' sel':''}" data-day="${k}" aria-label="${esc(nice(s))}, ${n} ${w('left')}">${m}${d.getDate()}<span class="dots">${a.map(x=>`<b class="${isDone(x)?'on':''}"></b>`).join('')}</span>${n?'':cross}</button>`}
+ return h}
+const clock=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
+// Enough to cross it off: something said, typed or picked, or a plain "It did that"
+const ready=i=>{const p=picked[i]||{};return !!(V[i]||(R&&R.i===i)||(D[i]||'').trim()||p.c!=null||(p.r==='pass'&&!T[i].must))};
+function task(i){
+ const t=T[i],[a,b]=t[lg()],x=A[i],o=open===i,p=picked[i]||{};
+ let h=`<div class="t${x?' done':''}${just===i?' just':''}" id="t${i}"><button data-t="${i}" aria-expanded="${o}"><span class="box"></span><span><span class="x">${a}</span>${x?`<span class="tag">${x.r==='fail'?w('bug'):x.r==='note'?w('noted'):w('ok')}</span>`:''}</span></button>`;
+ if(o&&x)h+=`<div class="in">${x.n?`<p>${esc(x.n)}</p>`:''}${x.v?`<p>${w('vsaved')}${V[i]?`<audio controls preload="metadata" src="${V[i].url}"></audio>`:''}</p>`:''}<button class="undo" data-undo="${i}">${w('undo')}</button></div>`;
+ else if(o){
+  const on=R&&R.i===i,ok=ready(i);
+  h+=`<div class="in"><p><strong>${w('should')}</strong>${b}</p>`+
+   (t.o?'':`<div class="row"><button data-r="pass" aria-pressed="${p.r==='pass'}">${w('yes')}</button><button data-r="fail" aria-pressed="${p.r==='fail'}">${w('no')}</button></div>`)+
+   (t.c?`<div class="row chips">${t.c.map((c,j)=>`<button data-c="${j}" aria-pressed="${p.c===j}">${c[L]}</button>`).join('')}</div>`:'')+
+   (t.q?`<p><strong>${t.q[L]}</strong></p>`:'')+
+   (on?`<button class="mic on" data-stop="1"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span><span id="secs">${clock(R.n)}</span><small>${w('stop')}</small></span></button>`
+    :V[i]?`<div class="heard">${w('heard')} (${clock(V[i].secs)})<audio controls preload="metadata" src="${V[i].url}"></audio><button class="undo" data-redo="${i}">${w('redo')}</button></div>`
+    :`<button class="mic" data-mic="${i}"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5"/></svg><span>${w('talk')}<small>${w('talk2')}</small></span></button>`)+
+   (noMic?`<p role="alert">${w('nomic')}</p>`:'')+
+   `<label for="n${i}">${w('type')}</label><textarea id="n${i}" data-n="${i}" maxlength="1500">${esc(D[i])}</textarea>`+
+   `<button class="save" data-save="${i}" ${ok?'':'disabled'}>${w('save')}</button><p class="hint" ${ok?'hidden':''}>${p.r?w('hintf'):w('hint')}</p></div>`}
+ return h+'</div>'}
+function dayView(){
+ const go=`<button class="allb" data-all="1">${all?w('one'):w('all')}</button>`;
+ if(all)return `<h2>${w('allh')}</h2><p>${count()===total?w('alld'):w('any')+' '+w('drive')}</p>${go}`+DAYS.map(d=>`<h3>${d[lg()][0]}</h3>${ids(d).map(task).join('')}`).join('');
+ const d=DAYS[sel],[a,b]=d[lg()],lt=sel===cur()?late():[],n=left(d).length;
+ return `<h2><small>${esc(nice(d.d))}</small>${a}</h2><p>${n?(d.d>today()?w('soon'):b+' '+w('drive')):w('alld')}</p>${go}`+(lt.length?`<h3>${w('over')}</h3>${lt.map(task).join('')}<h3>${a}</h3>`:'')+ids(d).map(task).join('')}
+const ICON=['M34 10L16 36h12l-4 18 20-28H31z','M32 14a18 18 0 1 0 .1 0M32 23a9 9 0 1 0 .1 0','M32 10l20 8v14c0 12-9 19-20 23C21 51 12 44 12 32V18z','M14 26q18-16 36 0M21 35q11-9 22 0M32 45v.1M14 50L50 14'];
+function crew(){
+ const n=count(),m=me.mate,r=(a,b)=>`<div>${esc(a)}: ${b} / ${total}<div class="bar"><i style="width:${Math.min(100,b/total*100)}%"></i></div></div>`;
+ return `<div id="badges">${DAYS.map((d,i)=>`<div class="${left(d).length?'':'on'}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#03151f"/><path d="${ICON[i]}" fill="${i===0?'#00bad6':'none'}" stroke="#00bad6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${d.b[L]}</div>`).join('')}</div>${r(w('you'),n)}${m?r(m.name,m.done):''}`}
+function net(){$('net').textContent=demo?'':Q.length?(canStore&&!Q.some(q=>MEM.has(q.u))?w('wait'):w('keep')):count()?w('sent'):''}
+function draw(){
+ document.documentElement.lang=lg();$('hi').textContent=w('hi')+' '+me.name;$('lang').textContent=w('lang');
+ $('pic').innerHTML=house();$('score').innerHTML=`<span>${count()} ${w('lit')}</span><span>${total-count()} ${w('left')}</span>`;
+ $('grid').innerHTML=calendar();$('day').innerHTML=dayView();$('crew').innerHTML=crew();net();just=null;
+ if(demo){const b=(k,v,t,p)=>`<button data-${k}="${v}" aria-pressed="${p}">${t}</button>`;$('demo').hidden=false;$('demo').innerHTML='Preview only, nothing is sent. See it as it looks on: '+['2026-12-23','2026-12-28','2026-12-29','2026-12-30','2027-01-04'].map(s=>b('fake',s,dt(s).toLocaleDateString('en-US',{month:'short',day:'numeric'}),today()===s)).join('')+b('reset',1,'Start over',false)}}
+let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('up');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('up'),2400)}
+function sparks(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<n;i++){const e=document.createElement('i');e.className='sp';e.style.cssText=`left:50%;top:62%;background:${['#00bad6','#ffd05a','#1c2a5e','#b1bfc7'][i%4]}`;document.body.append(e);
+  const a=Math.random()*6.3,r=90+Math.random()*230;e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r*.7}px,${Math.sin(a)*r-120}px) rotate(${r*3}deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+260}px) rotate(${r*5}deg)`,opacity:0}],{duration:1300+Math.random()*700,easing:'ease-out'}).onfinish=()=>e.remove()}}
+// ---------- Saving ----------
+const idb=(m,k,v)=>new Promise((y,n)=>{const o=indexedDB.open('ctcal',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onerror=()=>n(o.error);
+ o.onsuccess=()=>{const d=o.result,t=d.transaction('v',m==='get'?'readonly':'readwrite'),s=t.objectStore('v'),q=m==='put'?s.put(v,k):s[m](k);t.oncomplete=()=>{d.close();y(q.result)};t.onerror=t.onabort=()=>{d.close();n(t.error)}}});
+const vput=async(k,v)=>{const x={b:await v.blob.arrayBuffer(),type:v.blob.type,secs:v.secs};try{await idb('put',KEY+':'+k,x)}catch(e){MEM.set(k,x)}};
+const vget=async k=>MEM.get(k)||idb('get',KEY+':'+k),vdel=k=>{MEM.delete(k);return idb('delete',KEY+':'+k).catch(()=>{})};
+const mkV=x=>{const blob=new Blob([x.b],{type:x.type});return{blob,url:URL.createObjectURL(blob),secs:x.secs}};
+async function push(id,r,n,v){
+ const u=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ if(demo){keep();return}
+ if(v)await vput(u,v);
+ Q.push({u,id,r,n,v:v?1:0,at:new Date().toISOString()});keep();net();if(v)vdel('d'+id);flush()}
+async function api(o){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),180000);
+ try{const x=await(await fetch(API,{method:'POST',body:JSON.stringify({k:key,...o}),signal:c.signal})).json();if(x.error)throw Object.assign(Error(x.error),{bad:x.error==='link'});return x}finally{clearTimeout(t)}}
+const b64=b=>new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result.split(',')[1]);f.onerror=n;f.readAsDataURL(new Blob([b]))});
+async function flush(){
+ if(demo||busy||!Q.length||!me)return;busy=true;
+ try{while(Q.length){
+  let sent,o;const q=Q[0];
+  if(q.v){const v=await vget(q.u);if(!v){q.v=0;q.n=(q.n+' [voice note was lost on the phone]').trim();continue}sent=[q];o={a:'voice',items:sent,mime:v.type,secs:Math.round(v.secs),b64:await b64(v.b)}}
+  else{const e=Q.findIndex(x=>x.v);sent=Q.slice(0,Math.min(40,e<0?40:e));o={a:'save',items:sent}}
+  const x=await api(o),u=new Set(sent.map(s=>s.u));Q=Q.filter(s=>!u.has(s.u));if(q.v)vdel(q.u);me.mate=x.mate;keep();$('crew').innerHTML=crew()}
+ }catch(e){}finally{busy=false;net()}}
+addEventListener('online',()=>me?flush():start());setInterval(()=>me?flush():start(),20000);
+// ---------- Voice ----------
+async function record(i){
+ if(R)return;let s;noMic=false;
+ try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const m=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/webm','audio/mp4'].find(x=>MediaRecorder.isTypeSupported(x)),rec=new MediaRecorder(s,{...(m?{mimeType:m}:{}),audioBitsPerSecond:32000}),c=[],t0=Date.now();
+  const me_=R={i,rec,n:0};
+  me_.done=new Promise(y=>{rec.onstop=async()=>{clearInterval(me_.tick);me_.lock?.release().catch(()=>{});s.getTracks().forEach(t=>t.stop());R=null;
+   const blob=new Blob(c,{type:(rec.mimeType||m||'audio/mp4').split(';')[0]});
+   if(blob.size){const v=V[i]={blob,url:URL.createObjectURL(blob),secs:Math.max(1,(Date.now()-t0)/1000)};if(!demo)vput('d'+i,v)}
+   y();draw()}});
+  rec.ondataavailable=e=>e.data.size&&c.push(e.data);s.getTracks()[0].onended=stop;rec.start(1000);
+  me_.tick=setInterval(()=>{me_.n=(Date.now()-t0)/1000;const e=$('secs');if(e)e.textContent=clock(me_.n);if(me_.n>=600)stop()},500);
+  navigator.wakeLock?.request('screen').then(l=>me_.lock=l).catch(()=>{}); // keep the screen on while talking
+ }catch(e){s?.getTracks().forEach(t=>t.stop());R=null;noMic=true}
+ draw()}
+function stop(){const r=R;if(!r)return Promise.resolve();if(r.rec.state!=='inactive')r.rec.stop();return r.done}
+addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>document.hidden&&stop()); // keeps what was said if the phone locks
+// ---------- Taps ----------
+document.addEventListener('input',e=>{const i=e.target.dataset.n;if(!i)return;D[i]=e.target.value;const b=document.querySelector(`[data-save="${i}"]`),ok=ready(+i);b.disabled=!ok;b.nextElementSibling.hidden=ok});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;const g=b.dataset;
+ if(g.stop){await stop();return}
+ if(g.mic){record(+g.mic);return}
+ if(R&&!g.r&&!g.c&&b.id!=='lang'){b.disabled=!!g.save;await stop()}
+ if(b.id==='lang'){L=1-L;keep();draw()}
+ else if(g.fake){fake=g.fake;pick();draw()}
+ else if(g.reset){A={};D={};V={};picked={};keep();pick();draw()}
+ else if(g.all){all=!all;if(!all)pick();else open=null;draw();$('day').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(g.day){all=false;sel=+g.day;open=left(DAYS[sel])[0]??null;draw();$('day').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(g.t){const i=+g.t;open=open===i?null:i;draw();document.querySelector(`[data-t="${i}"]`)?.focus({preventScroll:true})}
+ else if(g.r){(picked[open]??={}).r=g.r;draw()}
+ else if(g.c){const p=picked[open]??={};p.c=p.c===+g.c?null:+g.c;draw()}
+ else if(g.redo){const i=+g.redo;URL.revokeObjectURL(V[i].url);delete V[i];vdel('d'+i);record(i)}
+ else if(g.undo){const i=+g.undo;D[i]=A[i].n;delete A[i];delete picked[i];push(i,'','');draw()}
+ else if(g.save){
+  if(!ready(+g.save))return draw();
+  const i=+g.save,v=V[i],p=picked[i]||{},t=T[i],k=DAYS.find(d=>ids(d).includes(i)),n=[p.c!=null?t.c[p.c][0]:'',(D[i]||'').trim()].filter(Boolean).join('. '),r=t.o?'note':p.r||'note';
+  A[i]={r,n,v:v?1:0};delete D[i];delete picked[i];noMic=false;just=i;push(i,r,n,v);navigator.vibrate?.(40);
+  const seq=DAYS.flatMap(ids);open=(all?seq.slice(seq.indexOf(i)).find(x=>!isDone(x)):(sel===cur()?late()[0]:null)??left(DAYS[sel])[0])??null;draw();
+  const fin=count()===total,day=!left(k).length;sparks(fin?90:day?50:16);
+  toast(fin?w('end'):day?w('daydone'):r==='fail'?w('bug')+'!':W.cheer[L][count()%4]);
+  if(day)$('cal').scrollIntoView({behavior:'smooth',block:'start'});else $('t'+i)?.scrollIntoView({behavior:'smooth',block:'start'})}});
+async function start(){
+ const say=(a,b)=>{$('hi').textContent=a;$('day').innerHTML=b?`<p>${b}</p>`:'';$('cal').hidden=$('crew').hidden=true;$('day').hidden=!b};
+ const show=()=>{$('cal').hidden=$('crew').hidden=$('day').hidden=false;pick();draw();flush()};
+ $('lang').textContent=w('lang');
+ if(demo)return show();
+ if(!key)return say(w('bad'));
+ for(const i of Object.keys(T))vget('d'+i).then(x=>{if(x&&!A[i]){V[i]=mkV(x);if(me&&!R)draw()}}).catch(()=>{});
+ if(me)show();else say(w('load'));
+ try{const x=await api({a:'load'});const first=!me;me={name:x.name,mate:x.mate};
+  if(!Q.length){A=x.ans}else{const a=x.ans;for(const q of Q)q.r?a[q.id]={r:q.r,n:q.n,v:q.v}:delete a[q.id];A=a}
+  keep();if(first)show();else if(!R&&!(document.activeElement||{}).dataset?.n)draw()}
+ catch(e){if(e.bad){me=null;say(w('bad'))}else if(!me)say(w('load'),w('nosig'))}}
+addEventListener('hashchange',()=>location.reload()); // a new link opened in the same tab
+if(!demo&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+}
+</script></body></html>
